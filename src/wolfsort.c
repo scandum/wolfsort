@@ -87,31 +87,37 @@ inline void FUNC(wolf_unguarded_insert)(VAR *array, size_t offset, size_t nmemb,
 
 void FUNC(wolfsort_swap)(VAR *array, VAR *swap, size_t swap_size, size_t nmemb, CMPFUNC *cmp);
 
+#ifndef UVAR
+  #define UVAR size_t
+  #define WOLF_UNDEF_UVAR
+#endif
+
 void FUNC(wolf_partition)(VAR *array, VAR *aux, size_t aux_size, size_t nmemb, VAR min, VAR max, CMPFUNC *cmp)
 {
-	VAR *swap, *pta, *pts, *ptd, range, moduler;
+	VAR *swap, *pta, *pts, *ptd;
+	UVAR range;
 	size_t index, cnt, loop, dmemb, buckets;
-	unsigned int *count, limit;
+	unsigned int *count, limit, shift;
 
 	if (nmemb < 32)
 	{
 		return FUNC(quadsort)(array, nmemb, cmp);
 	}
 
-	range = max - min;
+	range = (UVAR) ((UVAR) max - (UVAR) min);
 
-	if (range >> 16 == 0 || (size_t) range <= nmemb / 4)
+	if ((((unsigned long long) range >> 16) == 0 && (unsigned long long) range < nmemb) || (unsigned long long) range <= nmemb / 4)
 	{
-		buckets = range + 1;
-		moduler = 1;
+		buckets = (size_t) range + 1;
+		shift = 0;
 	}
 	else
 	{
 		buckets = nmemb <= 4 * 65536 ? nmemb / 4 : 1024;
 
-		for (moduler = 4 ; (size_t) moduler <= range / buckets ; moduler *= 2) {}
+		for (shift = 2 ; (UVAR) ((unsigned long long) 1 << shift) <= range / buckets ; shift++) {}
 
-		buckets = range / moduler + 1;
+		buckets = (size_t) (range >> shift) + 1;
 	}
 
 	limit = (nmemb / buckets) * 4;
@@ -141,7 +147,7 @@ void FUNC(wolf_partition)(VAR *array, VAR *aux, size_t aux_size, size_t nmemb, V
 	{
 		max = *pta++;
 
-		index = (unsigned int) (max - min) / moduler;
+		index = (size_t) ((UVAR) ((UVAR) max - (UVAR) min) >> shift);
 
 		if (count[index] < limit)
 		{
@@ -171,7 +177,7 @@ void FUNC(wolf_partition)(VAR *array, VAR *aux, size_t aux_size, size_t nmemb, V
 		{
 			memcpy(pta, pts, cnt * sizeof(VAR));
 
-			if (moduler > 1)
+			if (shift)
 			{
 				FUNC(wolfsort_swap)(pta, swap, limit + pts - swap, cnt, cmp);
 			}
@@ -184,7 +190,10 @@ void FUNC(wolf_partition)(VAR *array, VAR *aux, size_t aux_size, size_t nmemb, V
 	{
 		FUNC(fluxsort_swap)(ptd, swap, dmemb, dmemb, cmp);
 
-		FUNC(partial_backward_merge)(array, swap, nmemb, nmemb, nmemb - dmemb, cmp);
+		if (dmemb < nmemb)
+		{
+			FUNC(partial_backward_merge)(array, swap, nmemb, nmemb, nmemb - dmemb, cmp);
+		}
 	}
 	if (limit * buckets > aux_size)
 	{
@@ -192,6 +201,11 @@ void FUNC(wolf_partition)(VAR *array, VAR *aux, size_t aux_size, size_t nmemb, V
 	}
 	free(count);
 }
+
+#ifdef WOLF_UNDEF_UVAR
+  #undef UVAR
+  #undef WOLF_UNDEF_UVAR
+#endif
 
 void FUNC(wolf_minmax)(VAR *min, VAR *max, VAR *pta, VAR *ptb, VAR *ptc, VAR *ptd, CMPFUNC *cmp)
 {

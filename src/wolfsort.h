@@ -54,6 +54,7 @@ typedef int CMPFUNC (const void *a, const void *b);
 // wolfsort_prim
 
 #define VAR int
+#define UVAR unsigned int
 #define FUNC(NAME) NAME##_int32
 #ifndef cmp
   #define cmp(a,b) (*(a) > *(b))
@@ -63,9 +64,11 @@ typedef int CMPFUNC (const void *a, const void *b);
   #include "wolfsort.c"
 #endif
 #undef VAR
+#undef UVAR
 #undef FUNC
 
 #define VAR unsigned int
+#define UVAR unsigned int
 #define FUNC(NAME) NAME##_uint32
 #ifndef cmp
   #define cmp(a,b) (*(a) > *(b))
@@ -75,6 +78,7 @@ typedef int CMPFUNC (const void *a, const void *b);
   #include "wolfsort.c"
 #endif
 #undef VAR
+#undef UVAR
 #undef FUNC
 
 //////////////////////////////////////////////////////////
@@ -99,6 +103,7 @@ typedef int CMPFUNC (const void *a, const void *b);
 // wolfsort_prim
 
 #define VAR long long
+#define UVAR unsigned long long
 #define FUNC(NAME) NAME##_int64
 #ifndef cmp
   #define cmp(a,b) (*(a) > *(b))
@@ -108,9 +113,11 @@ typedef int CMPFUNC (const void *a, const void *b);
   #include "wolfsort.c"
 #endif
 #undef VAR
+#undef UVAR
 #undef FUNC
 
 #define VAR unsigned long long
+#define UVAR unsigned long long
 #define FUNC(NAME) NAME##_uint64
 #ifndef cmp
   #define cmp(a,b) (*(a) > *(b))
@@ -120,6 +127,7 @@ typedef int CMPFUNC (const void *a, const void *b);
   #include "wolfsort.c"
 #endif
 #undef VAR
+#undef UVAR
 #undef FUNC
 
 // This section is outside of 32/64 bit pointer territory, so no cache checks
@@ -140,11 +148,13 @@ typedef int CMPFUNC (const void *a, const void *b);
 //////////////////////////////////////////////////////////
 
 #define VAR char
+#define UVAR unsigned char
 #define FUNC(NAME) NAME##8
 
 #include "wolfsort.c"
 
 #undef VAR
+#undef UVAR
 #undef FUNC
 
 //////////////////////////////////////////////////////////
@@ -159,11 +169,13 @@ typedef int CMPFUNC (const void *a, const void *b);
 //////////////////////////////////////////////////////////
 
 #define VAR short
+#define UVAR unsigned short
 #define FUNC(NAME) NAME##16
 
 #include "wolfsort.c"
 
 #undef VAR
+#undef UVAR
 #undef FUNC
 
 ///////////////////////////////////////////////////////////
